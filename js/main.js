@@ -34,6 +34,9 @@ function mentionneHorsZone(texte) {
 
 function afficherPrix(output, depart, arrivee) {
   output.classList.remove('is-error');
+  output.style.animation = 'none';
+  void output.offsetWidth; // relance l'animation d'apparition
+  output.style.animation = '';
   if (!depart || !arrivee) { output.textContent = ''; return null; }
   const r = prix(depart, arrivee);
   if (r.horsZone) {
@@ -141,3 +144,20 @@ menu.addEventListener('click', e => {
 });
 
 document.getElementById('year').textContent = new Date().getFullYear();
+
+// Apparition douce des blocs au défilement (décalage en cascade entre éléments voisins)
+const blocs = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window) {
+  blocs.forEach(el => {
+    const freres = [...el.parentElement.children].filter(f => f.classList.contains('reveal'));
+    el.style.setProperty('--delay', Math.min(freres.indexOf(el), 4) * 0.08 + 's');
+  });
+  const obs = new IntersectionObserver(entrees => {
+    entrees.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('is-visible'); obs.unobserve(e.target); }
+    });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  blocs.forEach(el => obs.observe(el));
+} else {
+  blocs.forEach(el => el.classList.add('is-visible'));
+}
